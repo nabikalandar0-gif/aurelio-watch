@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0a0a0b;
+  --charcoal: #15140f;
+  --charcoal-2: #1c1a15;
+  --champagne: #c9a876;
+  --champagne-bright: #ecd4a3;
+  --bone: #ede8df;
+  --smoke: #6b6862;
+  --hairline: rgba(201, 168, 118, 0.16);
+
+  --font-display: var(--font-cormorant);
+  --font-body: var(--font-manrope);
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-charcoal: var(--charcoal);
+  --color-charcoal-2: var(--charcoal-2);
+  --color-champagne: var(--champagne);
+  --color-champagne-bright: var(--champagne-bright);
+  --color-bone: var(--bone);
+  --color-smoke: var(--smoke);
+  --color-hairline: var(--hairline);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ink);
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--champagne);
+  color: var(--ink);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* thin gold divider used across sections — a recurring material cue, not decoration */
+.rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hairline), transparent);
+}
+
+/* visible focus ring, kept gold to stay on-brand */
+:focus-visible {
+  outline: 1px solid var(--champagne);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
