@@ -3,32 +3,11 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-const STEPS = [
-  {
-    n: "01",
-    title: "Casing",
-    body: "316L surgical steel is turned, brushed, and polished by hand across eleven separate passes.",
-  },
-  {
-    n: "02",
-    title: "Movement",
-    body: "A Swiss automatic caliber is regulated across six positions before it ever sees a dial.",
-  },
-  {
-    n: "03",
-    title: "Dial & hands",
-    body: "Indices are applied one at a time under magnification; dauphine hands are hand-blued.",
-  },
-  {
-    n: "04",
-    title: "Finishing",
-    body: "Every case is timed for 96 hours, then paired for life with the movement inside it.",
-  },
-];
+import { useLocale } from "@/lib/LocaleContext";
 
 export default function Craft() {
   const rowsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const { t } = useLocale();
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -53,20 +32,20 @@ export default function Craft() {
       });
     });
     return () => ctx.revert();
-  }, []);
+  }, [t]);
 
   return (
     <section id="craft" className="relative bg-charcoal px-6 sm:px-10 py-32">
       <div className="mx-auto max-w-4xl">
         <p className="font-body text-[10px] tracking-[0.35em] uppercase text-champagne mb-3">
-          Craft
+          {t.craft.label}
         </p>
         <h2 className="font-display font-light text-4xl sm:text-5xl text-bone mb-16">
-          Four stages. No shortcuts.
+          {t.craft.title}
         </h2>
 
         <div className="flex flex-col">
-          {STEPS.map((step, i) => (
+          {t.craft.steps.map((step, i) => (
             <div
               key={step.n}
               ref={(el) => {

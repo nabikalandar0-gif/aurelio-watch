@@ -14,6 +14,34 @@
   --font-body: var(--font-manrope);
 }
 
+/* Persian mode: swap both display and body faces to Vazirmatn (Latin+Arabic script) */
+html[dir="rtl"] {
+  --font-display: var(--font-vazirmatn);
+  --font-body: var(--font-vazirmatn);
+}
+
+html[dir="rtl"] .font-display {
+  font-style: normal; /* italic emphasis doesn't exist for Vazirmatn — weight carries emphasis instead */
+}
+
+/* Day mode: same variable roles, warm ivory/charcoal-on-cream palette.
+   No component changes needed — everything already reads these tokens. */
+html[data-theme="day"] {
+  --ink: #f6f2ea;
+  --charcoal: #ece5d6;
+  --charcoal-2: #e3dbc9;
+  --champagne: #a8843f;
+  --champagne-bright: #8c6c2c;
+  --bone: #1c1a15;
+  --smoke: #6b6560;
+  --hairline: rgba(28, 26, 21, 0.14);
+}
+
+html,
+body {
+  transition: background-color 0.4s ease;
+}
+
 @theme inline {
   --color-ink: var(--ink);
   --color-charcoal: var(--charcoal);

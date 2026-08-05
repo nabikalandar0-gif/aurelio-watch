@@ -3,15 +3,20 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import WatchMark from "./WatchMark";
+import { useLocale } from "@/lib/LocaleContext";
+import FrameSequence, { FrameSequenceHandle } from "./FrameSequence";
+
+const FRAME_COUNT = 24;
+const framePath = (i: number) => `/sequence/frame-${String(i).padStart(2, "0")}.svg`;
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const watchWrapRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
+  const frameRef = useRef<FrameSequenceHandle>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const subRef = useRef<HTMLParagraphElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
+  const { t } = useLocale();
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -20,17 +25,15 @@ export default function Hero() {
     ).matches;
 
     const ctx = gsap.context(() => {
-      const parts = svgRef.current?.querySelectorAll("[data-part]");
-
       if (prefersReducedMotion) {
         gsap.set(watchWrapRef.current, { opacity: 1, scale: 1, y: 0 });
         gsap.set([headlineRef.current, subRef.current], { opacity: 1, y: 0 });
+        frameRef.current?.draw(0.5);
         return;
       }
 
       gsap.set(watchWrapRef.current, { opacity: 0, scale: 0.78, y: 60 });
       gsap.set([headlineRef.current, subRef.current], { opacity: 0, y: 24 });
-      if (parts) gsap.set(parts, { x: 0, y: 0 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -40,10 +43,10 @@ export default function Hero() {
           scrub: 1,
           pin: true,
           anticipatePin: 1,
+          onUpdate: (self) => frameRef.current?.draw(self.progress),
         },
       });
 
-      // phase 1 — the video/watch centerpiece reveals, scale + fade + rise
       tl.to(watchWrapRef.current, {
         opacity: 1,
         scale: 1,
@@ -51,7 +54,6 @@ export default function Hero() {
         ease: "power2.out",
         duration: 1,
       })
-        // phase 2 — bold typographic statement lands
         .to(
           headlineRef.current,
           { opacity: 1, y: 0, ease: "power3.out", duration: 0.6 },
@@ -59,45 +61,16 @@ export default function Hero() {
         )
         .to(subRef.current, { opacity: 1, y: 0, ease: "power3.out", duration: 0.6 }, "-=0.4")
         .to(cueRef.current, { opacity: 0, duration: 0.3 }, "<")
-        .to({}, { duration: 0.6 }) // hold
-        // phase 3 — non-destructive exploded view: components drift apart
-        .to(headlineRef.current, { opacity: 0, y: -20, duration: 0.4 }, "explode")
-        .to(subRef.current, { opacity: 0, y: -10, duration: 0.4 }, "explode")
-        .addLabel("explode");
-
-      if (parts) {
-        parts.forEach((el, i) => {
-          const part = (el as SVGGElement).dataset.part;
-          const offsets: Record<string, { x: number; y: number; scale?: number; opacity?: number }> = {
-            case: { x: 0, y: -70, opacity: 0.5 },
-            bezel: { x: -46, y: -30, opacity: 0.5 },
-            crown: { x: 90, y: 0, opacity: 0.4 },
-            dial: { x: 0, y: 8, opacity: 1 },
-            hands: { x: 0, y: 46, opacity: 1 },
-            movement: { x: 0, y: 96, opacity: 0.9 },
-          };
-          const target = part ? offsets[part] : undefined;
-          if (!target) return;
-          tl.to(
-            el,
-            {
-              x: target.x,
-              y: target.y,
-              opacity: target.opacity ?? 1,
-              transformOrigin: "300px 300px",
-              ease: "power2.inOut",
-              duration: 1,
-            },
-            "explode"
-          );
-        });
-      }
-
-      tl.to(sectionRef.current, { autoAlpha: 0, duration: 0.5 }, "explode+=0.6");
+        .to({}, { duration: 0.6 })
+        .to(headlineRef.current, { opacity: 0, y: -20, duration: 0.4 }, "hold")
+        .to(subRef.current, { opacity: 0, y: -10, duration: 0.4 }, "hold")
+        .addLabel("hold")
+        .to({}, { duration: 0.8 })
+        .to(sectionRef.current, { autoAlpha: 0, duration: 0.5 });
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [t]);
 
   return (
     <section
@@ -108,7 +81,12 @@ export default function Hero() {
         ref={watchWrapRef}
         className="absolute inset-0 flex items-center justify-center"
       >
-        <WatchMark ref={svgRef} className="h-[62vh] w-[62vh] max-w-[560px]" />
+        <FrameSequence
+          ref={frameRef}
+          frameCount={FRAME_COUNT}
+          path={framePath}
+          className="h-[62vh] w-[62vh] max-w-[560px]"
+        />
       </div>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center pointer-events-none">
@@ -116,16 +94,15 @@ export default function Hero() {
           ref={headlineRef}
           className="font-display font-light text-bone text-[13vw] sm:text-[9vw] lg:text-[6.5vw] leading-[0.95] tracking-tight"
         >
-          The measure of <span className="italic text-champagne-bright">time</span>,
-          <br />
-          held to a standard.
+          {t.hero.headlinePre}{" "}
+          <span className="italic text-champagne-bright">{t.hero.headlineEmph}</span>
+          {t.hero.headlinePost}
         </h1>
         <p
           ref={subRef}
           className="mt-6 max-w-md font-body font-light text-smoke text-sm sm:text-base tracking-wide"
         >
-          Aurelio — cased in brushed steel, regulated by hand, worn for a
-          lifetime.
+          {t.hero.sub}
         </p>
       </div>
 
@@ -134,7 +111,7 @@ export default function Hero() {
         className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-champagne/70"
       >
         <span className="font-body text-[10px] tracking-[0.3em] uppercase">
-          Scroll
+          {t.hero.scroll}
         </span>
         <span className="h-10 w-px bg-gradient-to-b from-champagne to-transparent" />
       </div>

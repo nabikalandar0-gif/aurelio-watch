@@ -3,10 +3,13 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLocale } from "@/lib/LocaleContext";
 
 export default function Manifesto() {
   const sectionRef = useRef<HTMLElement>(null);
   const linesRef = useRef<(HTMLSpanElement | null)[]>([]);
+  const { t } = useLocale();
+  const words = t.manifesto.text.split(" ");
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -25,30 +28,7 @@ export default function Manifesto() {
       });
     }, sectionRef);
     return () => ctx.revert();
-  }, []);
-
-  const words = [
-    "Every",
-    "Aurelio",
-    "movement",
-    "is",
-    "regulated",
-    "by",
-    "a",
-    "single",
-    "watchmaker,",
-    "cased",
-    "once,",
-    "and",
-    "worn",
-    "for",
-    "decades",
-    "—",
-    "not",
-    "replaced",
-    "with",
-    "seasons.",
-  ];
+  }, [t]);
 
   return (
     <section
@@ -58,7 +38,7 @@ export default function Manifesto() {
     >
       <div className="mx-auto max-w-4xl">
         <p className="font-body text-[10px] tracking-[0.35em] uppercase text-champagne mb-8">
-          Manifesto
+          {t.manifesto.label}
         </p>
         <p className="font-display font-light text-3xl sm:text-5xl lg:text-6xl leading-[1.25] text-bone">
           {words.map((w, i) => (
@@ -67,7 +47,7 @@ export default function Manifesto() {
               ref={(el) => {
                 linesRef.current[i] = el;
               }}
-              className="inline-block mr-3"
+              className="inline-block me-3"
             >
               {w}
             </span>

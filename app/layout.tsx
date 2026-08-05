@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import { Cormorant_Garamond, Manrope, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import { LocaleProvider } from "@/lib/LocaleContext";
+import { ThemeProvider } from "@/lib/ThemeContext";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -16,10 +18,16 @@ const manrope = Manrope({
   weight: ["200", "300", "400", "500"],
 });
 
+const vazirmatn = Vazirmatn({
+  variable: "--font-vazirmatn",
+  subsets: ["arabic", "latin"],
+  weight: ["300", "400", "500", "600"],
+});
+
 export const metadata: Metadata = {
-  title: "Aurelio — The Measure of Time",
+  title: "Valmont — The Measure of Time",
   description:
-    "Aurelio is a Swiss-built automatic wristwatch, cased in brushed steel and finished by hand. Reserve a viewing.",
+    "Valmont is a Swiss-built automatic wristwatch, cased in brushed steel and finished by hand. Reserve a viewing.",
 };
 
 export default function RootLayout({
@@ -29,8 +37,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${cormorant.variable} ${manrope.variable} antialiased`}>
-        <SmoothScroll>{children}</SmoothScroll>
+      <body
+        className={`${cormorant.variable} ${manrope.variable} ${vazirmatn.variable} antialiased`}
+      >
+        <ThemeProvider>
+          <LocaleProvider>
+            <SmoothScroll>{children}</SmoothScroll>
+          </LocaleProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
